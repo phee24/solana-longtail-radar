@@ -60,9 +60,15 @@ shown, in the page footer and in the section labels.
 
 ## How Solana is used
 
-1. **On-chain data:** live Solana mainnet data (slot, epoch, TPS, circulating
-   supply) read from public mainnet RPC, plus devnet data (slot, epoch, TPS,
-   wallet balance) from devnet RPC — real on-chain Solana data, no key needed.
+1. **On-chain data:** live Solana mainnet data (slot, epoch, TPS) read from
+   the free public RPC `solana-rpc.publicnode.com`, plus devnet data (slot,
+   epoch, TPS, wallet balance) from devnet RPC — real on-chain Solana data,
+   no key needed. Note: the official `api.mainnet-beta.solana.com` answers
+   browser-origin requests with HTTP 403 "Access forbidden" (verified: the
+   `Origin` header triggers it), so a static client-side page cannot use it;
+   PublicNode is the fallback that allows browser calls. Circulating/total
+   supply comes from CoinGecko (`/coins/solana`), because PublicNode's
+   `getSupply` requires a personal token.
 2. **Devnet RPC:** the devnet panel reads live slot, epoch, recent performance
    samples (TPS) and a wallet balance from `https://api.devnet.solana.com`
    via plain JSON-RPC.

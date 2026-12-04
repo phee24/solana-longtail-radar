@@ -6,7 +6,11 @@
 
 const CG = 'https://api.coingecko.com/api/v3';
 const RPC = 'https://api.devnet.solana.com';
-const RPC_MAINNET = 'https://api.mainnet-beta.solana.com';
+const RPC_MAINNET = 'https://solana-rpc.publicnode.com'; // free public RPC; the official
+// api.mainnet-beta.solana.com answers browser-origin requests with 403 "Access
+// forbidden" (verified: the Origin header triggers it), so it cannot serve a
+// static client-side page. PublicNode allows browser calls; getSupply there
+// needs a personal token, so supply comes from CoinGecko instead (see below).
 const CACHE_TTL_MS = 60 * 1000;
 const DEVNET_WALLET = 'HteiuJdZm7D5zzxZnGALxTLXqL2nnNbPBZaRxkd3FjzG';
 const START_CASH = 1000;
@@ -275,23 +279,24 @@ async function loadMarkets() {
 
 async function loadMainnet() {
   try {
-    const [slot, epoch, samples, supply] = await rpcBatch([
+    const [slot, epoch, samples] = await rpcBatch([
       ['getSlot'],
       ['getEpochInfo'],
       ['getRecentPerformanceSamples', [5]],
-      ['getSupply', [{ excludeNonCirculatingAccountsList: true }]],
     ], RPC_MAINNET);
     $('mnSlot').textContent = Number(slot).toLocaleString('en-US');
     $('mnEpoch').textContent = String(epoch.epoch);
     const txs = samples.reduce((a, s) => a + (s.numTransactions || 0), 0);
     const secs = samples.reduce((a, s) => a + (s.samplePeriodSecs || 0), 0);
     $('mnTps').textContent = secs ? Math.round(txs / secs).toLocaleString('en-US') : '—';
-    const circ = supply.value.circulating / 1e9;
-    const total = supply.value.total / 1e9;
-    $('mnSupply').textContent = (circ / 1e6).toFixed(1) + 'M SOL';
-    $('mnNote').textContent = 'Total supply ' + (total / 1e6).toFixed(1) + 'M SOL · slot ' +
+    const coin = await cachedJson('sol-coin', CG + '/coins/solana?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false');
+    const md = coin.market_data || {};
+    const circ = md.circulating_supply;
+    const total = md.total_supply;
+    $('mnSupply').textContent = circ ? (circ / 1e6).toFixed(1) + 'M SOL' : '—';
+    $('mnNote').textContent = (total ? 'Total supply ' + (total / 1e6).toFixed(1) + 'M SOL · ' : '') + 'slot ' +
       Number(slot).toLocaleString('en-US') + ' · epoch ' + epoch.epoch + ', slot ' +
-      epoch.slotIndex + ' of ' + epoch.slotsInEpoch + '. Source: Solana mainnet RPC.';
+      epoch.slotIndex + ' of ' + epoch.slotsInEpoch + '. Slot/epoch/TPS: Solana mainnet RPC (PublicNode). Supply: CoinGecko.';
   } catch (e) {
     $('mnSlot').textContent = 'unavailable';
   }
