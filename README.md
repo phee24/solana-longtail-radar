@@ -24,6 +24,11 @@ track **Analytics, Data & Media with CoinGecko Data**, Dec 1–15, 2026.
 - **7-day price chart** — hand-drawn canvas chart for SOL or any radar token.
 - **Trending pools on Solana** — live on-chain pool data (price, 24h change,
   volume, transactions, FDV, reserve) from the CoinGecko Onchain API.
+  *(Removed 5 Dec 2026: the Onchain API returns HTTP 401 for browser-origin
+  requests without a key, so the section could never load for real visitors.
+  Replaced by the Solana mainnet panel below.)*
+- **Solana mainnet — live on-chain** — current slot, epoch, average TPS and
+  circulating supply, read straight from Solana mainnet RPC.
 - **Trending searches** — what the market is looking up right now.
 - **Solana devnet panel** — live slot, epoch, average TPS and the balance of
   the project's fresh devnet wallet, read from Solana devnet RPC.
@@ -40,8 +45,14 @@ every number on the page comes from it except the devnet panel (Solana RPC):
 | `GET /simple/price` (ids=solana) | SOL price, 24h change, market cap, 24h volume |
 | `GET /coins/markets` (category=solana-ecosystem, per_page=250) | Radar table + Tail Score + token prices for paper trading |
 | `GET /coins/{id}/market_chart` (7 days) | Price chart |
-| `GET /onchain/networks/solana/trending_pools` | Trending on-chain Solana pools |
 | `GET /search/trending` | Trending searches strip |
+
+Note: the CoinGecko **Onchain API** (`/onchain/...`, e.g. `trending_pools`)
+returns HTTP 200 to keyless server-side calls but HTTP 401 to browser-origin
+requests (it sees the `Origin` header and requires an API key). A static
+client-side page therefore cannot use it without leaking a key, so this
+project deliberately does not call any `/onchain` endpoint. On-chain Solana
+data comes from Solana RPC instead (see below).
 
 Responses are cached for 60 seconds in the browser to respect the Demo plan
 rate limit (30 calls/minute). Data is attributed to CoinGecko wherever it is
@@ -49,8 +60,9 @@ shown, in the page footer and in the section labels.
 
 ## How Solana is used
 
-1. **On-chain data:** trending pools come from the CoinGecko Onchain API for
-   network `solana` — real DEX pool activity on Solana.
+1. **On-chain data:** live Solana mainnet data (slot, epoch, TPS, circulating
+   supply) read from public mainnet RPC, plus devnet data (slot, epoch, TPS,
+   wallet balance) from devnet RPC — real on-chain Solana data, no key needed.
 2. **Devnet RPC:** the devnet panel reads live slot, epoch, recent performance
    samples (TPS) and a wallet balance from `https://api.devnet.solana.com`
    via plain JSON-RPC.

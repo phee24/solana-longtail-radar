@@ -102,17 +102,15 @@
   </section>
 
   <section class="card">
-    <div class="card-head"><h2>Trending pools on Solana — on-chain</h2><span class="muted">CoinGecko Onchain API</span></div>
-    <p class="muted">The pools traders are actually using right now on Solana DEXs, by live on-chain data.</p>
-    <div class="table-wrap">
-      <table id="poolsTable">
-        <thead><tr>
-          <th>Pool</th><th>Price (USD)</th><th>24h change</th><th>Volume 24h</th>
-          <th>Txns 24h</th><th>FDV</th><th>Reserve</th>
-        </tr></thead>
-        <tbody><tr><td colspan="7" class="muted">Loading on-chain data…</td></tr></tbody>
-      </table>
+    <div class="card-head"><h2>Solana mainnet — live on-chain</h2><span class="live-dot">&#9679; LIVE</span></div>
+    <p class="muted">Read straight from Solana mainnet RPC — no API key, no middleman.</p>
+    <div class="devnet-grid">
+      <div><span class="stat-label">Slot</span><span class="stat-value" id="mnSlot">—</span></div>
+      <div><span class="stat-label">Epoch</span><span class="stat-value" id="mnEpoch">—</span></div>
+      <div><span class="stat-label">TPS (recent avg)</span><span class="stat-value" id="mnTps">—</span></div>
+      <div><span class="stat-label">Circulating supply</span><span class="stat-value" id="mnSupply">—</span></div>
     </div>
+    <p class="muted small" id="mnNote">Mainnet slot time and total supply load with the panel.</p>
   </section>
 
   <section class="card">
@@ -122,7 +120,7 @@
 </main>
 
 <footer>
-  <p>Market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> (CoinGecko API, Demo plan — no key required) and CoinGecko Onchain API (Solana network). On-chain network data from Solana devnet RPC. Built for the Long Tail CoinGecko API Hackathon on Solana, Dec 1–15, 2026. Paper trading is simulated with virtual funds only.</p>
+  <p>Market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> (CoinGecko API, Demo plan — no key required). On-chain network data from Solana mainnet and devnet RPC. Built for the Long Tail CoinGecko API Hackathon on Solana, Dec 1–15, 2026. Paper trading is simulated with virtual funds only.</p>
   <p class="muted small">This is a research dashboard, not financial advice. Prices update every 60 seconds and are cached briefly to respect API rate limits.</p>
 </footer>
 

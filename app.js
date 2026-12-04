@@ -6,6 +6,7 @@
 
 const CG = 'https://api.coingecko.com/api/v3';
 const RPC = 'https://api.devnet.solana.com';
+const RPC_MAINNET = 'https://api.mainnet-beta.solana.com';
 const CACHE_TTL_MS = 60 * 1000;
 const DEVNET_WALLET = 'HteiuJdZm7D5zzxZnGALxTLXqL2nnNbPBZaRxkd3FjzG';
 const START_CASH = 1000;
@@ -14,7 +15,6 @@ const state = {
   markets: [],
   selected: { id: 'solana', symbol: 'SOL', name: 'Solana' },
   chartPrices: [],
-  pools: [],
   paper: loadPaper(),
 };
 
@@ -51,8 +51,8 @@ async function cachedJson(key, url, opts) {
   return v;
 }
 
-async function rpc(method, params) {
-  const res = await fetch(RPC, {
+async function rpc(method, params, url) {
+  const res = await fetch(url || RPC, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: params || [] }),
@@ -245,24 +245,26 @@ async function loadMarkets() {
     : 'No long-tail movers found in the live data right now.';
 }
 
-async function loadPools() {
-  const d = await cachedJson('pools', CG + '/onchain/networks/solana/trending_pools');
-  state.pools = d.data || [];
-  $('poolsTable').querySelector('tbody').innerHTML = state.pools.slice(0, 10).map(p => {
-    const a = p.attributes;
-    const chg = parseFloat((a.price_change_percentage || {}).h24 || 0);
-    const tx = (a.transactions || {}).h24 || {};
-    const vol = parseFloat((a.volume_usd || {}).h24 || 0);
-    return '<tr>' +
-      '<td>' + esc(a.name || '—') + '</td>' +
-      '<td>' + fmtUSD(parseFloat(a.base_token_price_usd || 0)) + '</td>' +
-      '<td class="' + pctClass(chg) + '">' + fmtPct(chg) + '</td>' +
-      '<td>' + fmtCompact(vol) + '</td>' +
-      '<td>' + ((tx.buys || 0) + (tx.sells || 0)).toLocaleString('en-US') + '</td>' +
-      '<td>' + fmtCompact(parseFloat(a.fdv_usd || 0)) + '</td>' +
-      '<td>' + fmtCompact(parseFloat(a.reserve_in_usd || 0)) + '</td>' +
-      '</tr>';
-  }).join('');
+async function loadMainnet() {
+  try {
+    const slot = await rpc('getSlot', [], RPC_MAINNET);
+    $('mnSlot').textContent = Number(slot).toLocaleString('en-US');
+    const epoch = await rpc('getEpochInfo', [], RPC_MAINNET);
+    $('mnEpoch').textContent = String(epoch.epoch);
+    const samples = await rpc('getRecentPerformanceSamples', [5], RPC_MAINNET);
+    const txs = samples.reduce((a, s) => a + (s.numTransactions || 0), 0);
+    const secs = samples.reduce((a, s) => a + (s.samplePeriodSecs || 0), 0);
+    $('mnTps').textContent = secs ? Math.round(txs / secs).toLocaleString('en-US') : '—';
+    const supply = await rpc('getSupply', [{ excludeNonCirculatingAccountsList: true }], RPC_MAINNET);
+    const circ = supply.value.circulating / 1e9;
+    const total = supply.value.total / 1e9;
+    $('mnSupply').textContent = (circ / 1e6).toFixed(1) + 'M SOL';
+    $('mnNote').textContent = 'Total supply ' + (total / 1e6).toFixed(1) + 'M SOL · slot ' +
+      Number(slot).toLocaleString('en-US') + ' · epoch ' + epoch.epoch + ', slot ' +
+      epoch.slotIndex + ' of ' + epoch.slotsInEpoch + '. Source: Solana mainnet RPC.';
+  } catch (e) {
+    $('mnSlot').textContent = 'unavailable';
+  }
 }
 
 async function loadTrending() {
@@ -317,7 +319,7 @@ async function refreshAll() {
   const jobs = [
     loadSol().catch(() => { $('solPrice').textContent = 'unavailable'; }),
     loadMarkets().catch(() => {}),
-    loadPools().catch(() => {}),
+    loadMainnet().catch(() => {}),
     loadTrending().catch(() => {}),
     loadChart().catch(() => {}),
     loadDevnet().catch(() => {}),
