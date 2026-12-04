@@ -103,7 +103,7 @@ function renderPaper() {
   $('ptTotal').textContent = fmtUSD(total);
   const pnl = total - START_CASH;
   const el = $('ptPnl');
-  el.textContent = (pnl >= 0 ? '+' : '') + fmtUSD(pnl);
+  el.textContent = (pnl >= 0 ? '+' : '') + fmtUSD(pnl, 2);
   el.className = pctClass(pnl);
   $('ptBuySym').textContent = sel.symbol;
   $('ptSellSym').textContent = sel.symbol;
