@@ -63,6 +63,34 @@ async function rpc(method, params, url) {
   return j.result;
 }
 
+/* One POST carrying several calls: fewer requests, less rate-limit pressure
+ * on the public RPCs (api.mainnet-beta.solana.com 403s bursts). Retries a few
+ * times because public endpoints rate-limit shared IPs intermittently. */
+async function rpcBatch(calls, url) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(url || RPC, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(calls.map((c, i) => ({ jsonrpc: '2.0', id: i + 1, method: c[0], params: c[1] || [] }))),
+      });
+      if (!res.ok) throw new Error('RPC HTTP ' + res.status);
+      const arr = await res.json();
+      const out = [];
+      for (const r of arr) {
+        if (r.error) throw new Error(r.error.message || 'RPC error');
+        out[r.id - 1] = r.result;
+      }
+      return out;
+    } catch (e) {
+      lastErr = e;
+      await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 /* Tail Score: unusual volume for the token's size, amplified by the size of the 24h move.
  * tail = (24h volume / market cap) * (1 + |24h %| / 100). Higher = more action in the tail. */
 function tailScore(c) {
@@ -247,15 +275,17 @@ async function loadMarkets() {
 
 async function loadMainnet() {
   try {
-    const slot = await rpc('getSlot', [], RPC_MAINNET);
+    const [slot, epoch, samples, supply] = await rpcBatch([
+      ['getSlot'],
+      ['getEpochInfo'],
+      ['getRecentPerformanceSamples', [5]],
+      ['getSupply', [{ excludeNonCirculatingAccountsList: true }]],
+    ], RPC_MAINNET);
     $('mnSlot').textContent = Number(slot).toLocaleString('en-US');
-    const epoch = await rpc('getEpochInfo', [], RPC_MAINNET);
     $('mnEpoch').textContent = String(epoch.epoch);
-    const samples = await rpc('getRecentPerformanceSamples', [5], RPC_MAINNET);
     const txs = samples.reduce((a, s) => a + (s.numTransactions || 0), 0);
     const secs = samples.reduce((a, s) => a + (s.samplePeriodSecs || 0), 0);
     $('mnTps').textContent = secs ? Math.round(txs / secs).toLocaleString('en-US') : '—';
-    const supply = await rpc('getSupply', [{ excludeNonCirculatingAccountsList: true }], RPC_MAINNET);
     const circ = supply.value.circulating / 1e9;
     const total = supply.value.total / 1e9;
     $('mnSupply').textContent = (circ / 1e6).toFixed(1) + 'M SOL';
@@ -299,16 +329,18 @@ async function loadChart() {
 
 async function loadDevnet() {
   try {
-    const slot = await rpc('getSlot');
+    const [slot, epoch, samples, bal] = await rpcBatch([
+      ['getSlot'],
+      ['getEpochInfo'],
+      ['getRecentPerformanceSamples', [5]],
+      ['getBalance', [DEVNET_WALLET]],
+    ]);
     $('dnSlot').textContent = Number(slot).toLocaleString('en-US');
-    const epoch = await rpc('getEpochInfo');
     $('dnEpoch').textContent = String(epoch.epoch);
     $('dnSlotTime').textContent = epoch.slotIndex + ' / ' + epoch.slotsInEpoch + ' slots';
-    const samples = await rpc('getRecentPerformanceSamples', [5]);
     const txs = samples.reduce((a, s) => a + (s.numTransactions || 0), 0);
     const secs = samples.reduce((a, s) => a + (s.samplePeriodSecs || 0), 0);
     $('dnTps').textContent = secs ? Math.round(txs / secs).toLocaleString('en-US') : '—';
-    const bal = await rpc('getBalance', [DEVNET_WALLET]);
     $('dnBalance').textContent = (bal.value / 1e9).toFixed(4) + ' SOL';
   } catch (e) {
     $('dnSlot').textContent = 'unavailable';
