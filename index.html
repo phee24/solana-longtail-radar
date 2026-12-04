@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana Long Tail Radar — CoinGecko Data</title>
+<meta name="description" content="Where is the Solana long tail moving? Live CoinGecko market data, trending on-chain pools, and a devnet panel for Solana's small-cap tokens.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">&#9679;</span>
+    <div>
+      <h1>Solana Long Tail Radar</h1>
+      <p class="tagline">Small caps, big moves. Live data, no guesses.</p>
+    </div>
+  </div>
+  <div class="sol-ticker">
+    <span class="sol-label">SOL / USD</span>
+    <span class="sol-price" id="solPrice">—</span>
+    <span class="sol-change" id="solChange">—</span>
+    <span class="live-dot" title="Live data from CoinGecko">&#9679; LIVE</span>
+  </div>
+</header>
+
+<main>
+  <section class="stats-row" id="statsRow">
+    <div class="stat"><span class="stat-label">SOL market cap</span><span class="stat-value" id="statMcap">—</span></div>
+    <div class="stat"><span class="stat-label">SOL 24h volume</span><span class="stat-value" id="statVol">—</span></div>
+    <div class="stat"><span class="stat-label">Solana ecosystem tokens tracked</span><span class="stat-value" id="statCount">—</span></div>
+    <div class="stat"><span class="stat-label">Long-tail movers (rank 51+)</span><span class="stat-value" id="statMovers">—</span></div>
+    <div class="stat"><span class="stat-label">Data updated</span><span class="stat-value" id="statUpdated">—</span></div>
+  </section>
+
+  <section class="insight" id="insightBox">
+    <span class="insight-label">RADAR INSIGHT</span>
+    <p id="insightText">Loading live market data…</p>
+  </section>
+
+  <div class="grid">
+    <section class="card chart-card">
+      <div class="card-head">
+        <h2 id="chartTitle">SOL — 7 day price</h2>
+        <div class="chart-meta"><span id="chartPrice">—</span><span id="chartChange">—</span></div>
+      </div>
+      <canvas id="priceChart" height="220"></canvas>
+      <div class="chart-foot">
+        <span class="muted">Click any token in the radar to chart it. Price: CoinGecko.</span>
+      </div>
+      <div class="papertrade">
+        <h3>Paper trading simulator <span class="muted">(virtual $1,000 — no real funds)</span></h3>
+        <div class="pt-row">
+          <span>Cash: <strong id="ptCash">$1,000.00</strong></span>
+          <span>Holdings: <strong id="ptHold">—</strong></span>
+          <span>Portfolio: <strong id="ptTotal">$1,000.00</strong></span>
+          <span>PnL: <strong id="ptPnl">$0.00</strong></span>
+        </div>
+        <div class="pt-row">
+          <input id="ptAmount" type="number" min="1" step="1" value="100" aria-label="Amount in USD">
+          <button id="ptBuy">Buy <span id="ptBuySym">SOL</span></button>
+          <button id="ptSell">Sell <span id="ptSellSym">SOL</span></button>
+          <button id="ptReset" class="ghost">Reset</button>
+        </div>
+        <p class="muted small" id="ptNote">Paper trades are priced live from CoinGecko and stored only in your browser.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Solana devnet — live</h2><span class="live-dot">&#9679; LIVE</span></div>
+      <div class="devnet-grid">
+        <div><span class="stat-label">Slot</span><span class="stat-value" id="dnSlot">—</span></div>
+        <div><span class="stat-label">Epoch</span><span class="stat-value" id="dnEpoch">—</span></div>
+        <div><span class="stat-label">TPS (recent avg)</span><span class="stat-value" id="dnTps">—</span></div>
+        <div><span class="stat-label">Slot time</span><span class="stat-value" id="dnSlotTime">—</span></div>
+      </div>
+      <div class="wallet-box">
+        <span class="stat-label">Hackathon devnet wallet (fresh, this project only)</span>
+        <code id="dnWallet">HteiuJdZm7D5zzxZnGALxTLXqL2nnNbPBZaRxkd3FjzG</code>
+        <span>Balance: <strong id="dnBalance">—</strong></span>
+        <span class="muted small">Funded via the public Solana faucet (devnet SOL has no value). Balance is read live from Solana devnet RPC.</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Long Tail Radar — Solana tokens ranked 51–250</h2>
+      <span class="muted">Tail Score = 24h volume / market cap &times; (1 + |24h change|)</span>
+    </div>
+    <p class="muted">The top 50 are the head. The money in motion is often in the tail: tokens with
+    unusual volume for their size and a sharp 24h move. Click a row to chart it.</p>
+    <div class="table-wrap">
+      <table id="radarTable">
+        <thead><tr>
+          <th>#</th><th>Token</th><th>Price</th><th>24h</th><th>Volume 24h</th>
+          <th>Market cap</th><th>Vol / Mcap</th><th>Tail Score</th>
+        </tr></thead>
+        <tbody><tr><td colspan="8" class="muted">Loading live market data…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Trending pools on Solana — on-chain</h2><span class="muted">CoinGecko Onchain API</span></div>
+    <p class="muted">The pools traders are actually using right now on Solana DEXs, by live on-chain data.</p>
+    <div class="table-wrap">
+      <table id="poolsTable">
+        <thead><tr>
+          <th>Pool</th><th>Price (USD)</th><th>24h change</th><th>Volume 24h</th>
+          <th>Txns 24h</th><th>FDV</th><th>Reserve</th>
+        </tr></thead>
+        <tbody><tr><td colspan="7" class="muted">Loading on-chain data…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Trending searches right now</h2><span class="muted">CoinGecko trending</span></div>
+    <div class="chips" id="trendingChips"><span class="muted">Loading…</span></div>
+  </section>
+</main>
+
+<footer>
+  <p>Market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> (CoinGecko API, Demo plan — no key required) and CoinGecko Onchain API (Solana network). On-chain network data from Solana devnet RPC. Built for the Long Tail CoinGecko API Hackathon on Solana, Dec 1–15, 2026. Paper trading is simulated with virtual funds only.</p>
+  <p class="muted small">This is a research dashboard, not financial advice. Prices update every 60 seconds and are cached briefly to respect API rate limits.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

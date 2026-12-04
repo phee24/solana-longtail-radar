@@ -1,0 +1,4 @@
+.env
+*.keypair.json
+*keypair*.json
+.DS_Store
