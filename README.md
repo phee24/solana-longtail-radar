@@ -2,7 +2,7 @@
 
 Where is the Solana long tail moving? A live analytics dashboard that surfaces
 small-cap Solana tokens with unusual volume for their size, trending on-chain
-pools, and a live Solana devnet panel — plus a virtual paper-trading simulator
+pools, and a live Solana devnet panel ,  plus a virtual paper-trading simulator
 priced from live market data.
 
 Built for the **Long Tail, a CoinGecko API Hackathon on Solana** (Superteam Earn),
@@ -16,23 +16,23 @@ track **Analytics, Data & Media with CoinGecko Data**, Dec 1–15, 2026.
 
 ## What it does
 
-- **SOL ticker + stats** — live SOL price, 24h change, market cap and volume.
-- **Long Tail Radar** — Solana-ecosystem tokens ranked 51–250 by market cap,
+- **SOL ticker + stats** ,  live SOL price, 24h change, market cap and volume.
+- **Long Tail Radar** ,  Solana-ecosystem tokens ranked 51–250 by market cap,
   scored by Tail Score = (24h volume / market cap) × (1 + |24h change|).
   The insight: the head is the top 50; the action is often in the tail.
   Click any row to chart that token.
-- **7-day price chart** — hand-drawn canvas chart for SOL or any radar token.
-- **Trending pools on Solana** — live on-chain pool data (price, 24h change,
+- **7-day price chart** ,  hand-drawn canvas chart for SOL or any radar token.
+- **Trending pools on Solana** ,  live on-chain pool data (price, 24h change,
   volume, transactions, FDV, reserve) from the CoinGecko Onchain API.
   *(Removed 5 Dec 2026: the Onchain API returns HTTP 401 for browser-origin
   requests without a key, so the section could never load for real visitors.
   Replaced by the Solana mainnet panel below.)*
-- **Solana mainnet — live on-chain** — current slot, epoch, average TPS and
+- **Solana mainnet ,  live on-chain** ,  current slot, epoch, average TPS and
   circulating supply, read straight from Solana mainnet RPC.
-- **Trending searches** — what the market is looking up right now.
-- **Solana devnet panel** — live slot, epoch, average TPS and the balance of
+- **Trending searches** ,  what the market is looking up right now.
+- **Solana devnet panel** ,  live slot, epoch, average TPS and the balance of
   the project's fresh devnet wallet, read from Solana devnet RPC.
-- **Paper trading simulator** — virtual $1,000, buy/sell the charted token at
+- **Paper trading simulator** ,  virtual $1,000, buy/sell the charted token at
   live CoinGecko prices, PnL tracked in your browser only. No real funds.
 
 ## How CoinGecko API is used
@@ -62,7 +62,7 @@ shown, in the page footer and in the section labels.
 
 1. **On-chain data:** live Solana mainnet data (slot, epoch, TPS) read from
    the free public RPC `solana-rpc.publicnode.com`, plus devnet data (slot,
-   epoch, TPS, wallet balance) from devnet RPC — real on-chain Solana data,
+   epoch, TPS, wallet balance) from devnet RPC ,  real on-chain Solana data,
    no key needed. Note: the official `api.mainnet-beta.solana.com` answers
    browser-origin requests with HTTP 403 "Access forbidden" (verified: the
    `Origin` header triggers it), so a static client-side page cannot use it;
@@ -76,7 +76,7 @@ shown, in the page footer and in the section labels.
    (`HteiuJdZm7D5zzxZnGALxTLXqL2nnNbPBZaRxkd3FjzG`); only the public address
    is shown. Devnet SOL has no value. Note: the public RPC faucet was closed
    and the web faucet requires a GitHub login, so the wallet currently holds
-   0 SOL — the balance is still read live.
+   0 SOL ,  the balance is still read live.
 4. **Paper trading:** simulated buys/sells priced from live CoinGecko data
    (paper trading is explicitly allowed by the hackathon rules).
 
