@@ -9,7 +9,7 @@ Built for the **Long Tail, a CoinGecko API Hackathon on Solana** (Superteam Earn
 track **Analytics, Data & Media with CoinGecko Data**, Dec 1–15, 2026.
 
 **Live app:** https://phee24.github.io/solana-longtail-radar/
-**Demo video:** file ready — `longtail-radar-demo.mp4` (78 seconds, audit passed, see `VIDEO-AUDIT.md` in the hackathon workspace). YouTube link to be added here after upload.
+**Demo video:** https://www.youtube.com/watch?v=ect38VNyuR4 (78 seconds, audit passed, see `VIDEO-AUDIT.md` in the hackathon workspace).
 
 ![Radar screenshot](screenshot-radar.png)
 ![Chart and devnet screenshot](screenshot-chart.png)
